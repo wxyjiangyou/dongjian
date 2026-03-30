@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}错题详情 · 洞见复习仓{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">错题详情</div>
+        <a href="{% url 'questions:list' %}" class="btn">返回列表</a>
+        <a href="{% url 'questions:delete' question.pk %}" class="btn">删除错题</a>
+    </div>
+    <div class="question-detail">
+        <div class="image-pane">
+            <img src="{{ question.image.url }}" alt="错题图片">
+        </div>
+        <div class="info-pane">
+            <p>
+                <strong>当前状态：</strong>
+                <span class="status status-{{ question.status }}">{{ question.get_status_display }}</span>
+            </p>
+            <p>
+                <strong>标签：</strong>
+                {% for tag in question.tags.all %}
+                    <span class="tag">{{ tag.name }}</span>
+                {% empty %}
+                    <span class="tag tag-empty">未打标签</span>
+                {% endfor %}
+            </p>
+            <p><strong>创建时间：</strong>{{ question.created_at|date:"Y-m-d H:i" }}</p>
+            {% if question.last_reviewed_at %}
+                <p><strong>最后复习：</strong>{{ question.last_reviewed_at|date:"Y-m-d H:i" }}</p>
+            {% endif %}
+            {% if question.review_count %}
+                <p><strong>复习次数：</strong>{{ question.review_count }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">编辑错题信息</div>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="message error">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit">保存修改</button>
+    </form>
+</div>
+{% endblock %}
+

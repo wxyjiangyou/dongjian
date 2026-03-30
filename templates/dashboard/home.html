@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}主页 · 洞见复习仓{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">学习概览</div>
+        <a href="{% url 'questions:upload' %}" class="btn">上传错题</a>
+    </div>
+    <div class="stats-row">
+        <div class="stat-box">
+            <span class="stat-value">{{ total_questions }}</span>
+            <span class="stat-label">错题总数</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-value">{{ reviewed_last_7 }}</span>
+            <span class="stat-label">近 7 天复习数</span>
+        </div>
+    </div>
+    {% if by_status %}
+        <div class="status-legend">
+            {% for row in by_status %}
+                <span class="status status-{{ row.status }}">{{ row.label }}: {{ row.count }}</span>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if by_tag %}
+        <div class="tag-stats">
+            <strong>按标签分布：</strong>
+            {% for row in by_tag %}
+                <a href="{% url 'questions:list' %}?tag={{ row.tags__id }}" class="tag">{{ row.tags__name }} ({{ row.count }})</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">今日建议复习</div>
+        <a href="{% url 'questions:list' %}" class="btn btn-sm">查看全部</a>
+    </div>
+    {% if recommended_questions %}
+        <p class="muted">以下为未掌握或超过 3 天未复习的题目，建议优先回顾。</p>
+        <div class="question-grid">
+            {% for q in recommended_questions %}
+                <a class="question-card" href="{% url 'questions:detail' q.pk %}">
+                    <div class="thumb">
+                        <img src="{{ q.image.url }}" alt="错题图片">
+                    </div>
+                    <div class="meta">
+                        <div class="line">
+                            <span class="status status-{{ q.status }}">{{ q.get_status_display }}</span>
+                            <span class="time">{{ q.created_at|date:"m-d H:i" }}</span>
+                        </div>
+                        {% if q.description %}
+                            <div class="desc">{{ q.description|truncatechars:36 }}</div>
+                        {% endif %}
+                        <div class="tags">
+                            {% for tag in q.tags.all %}
+                                <span class="tag">{{ tag.name }}</span>
+                            {% empty %}
+                                <span class="tag tag-empty">未打标签</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>暂无需要重点复习的题目，保持节奏即可。可到 <a href="{% url 'questions:list' %}">错题本</a> 查看全部。</p>
+    {% endif %}
+</div>
+{% endblock %}

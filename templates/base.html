@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <title>{% block title %}错题本 & 心理助手{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <div class="logo">洞见复习仓</div>
+        <nav class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard:home' %}">主页</a>
+                <a href="{% url 'questions:list' %}">错题本</a>
+                <a href="{% url 'counseling:chat' %}">心理助手</a>
+                <a href="{% url 'accounts:profile' %}">个人资料</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">退出</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">登录</a>
+                <a href="{% url 'accounts:register' %}">注册</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="message {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>错题本与心理助手 · 仅用于学习与情绪陪伴，不提供专业医疗建议。</p>
+    </div>
+</footer>
+</body>
+</html>
+

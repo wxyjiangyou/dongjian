@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}今日复习 · 洞见复习仓{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            今日待复习 
+            <span style="font-size: 14px; color: #666; font-weight: normal;">
+                (共 {{ questions|length }} 题)
+            </span>
+        </div>
+        <a href="{% url 'questions:list' %}" class="btn">返回全部错题</a>
+    </div>
+    
+    {% if questions %}
+        <div style="margin-bottom: 16px; padding: 12px; background: #e3f2fd; border-radius: 6px; color: #1976d2;">
+            <strong>💡 复习建议：</strong>根据艾宾浩斯遗忘曲线，这些题目今天需要复习以保持记忆效果。
+        </div>
+        
+        <div class="question-grid">
+            {% for q in questions %}
+                <a class="question-card" href="{% url 'questions:detail' q.pk %}">
+                    <div class="thumb">
+                        <img src="{{ q.image.url }}" alt="错题图片">
+                    </div>
+                    <div class="meta">
+                        <div class="line">
+                            <span class="status status-{{ q.status }}">{{ q.get_status_display }}</span>
+                            <span class="time" style="color: #d32f2f; font-weight: 500;">
+                                建议复习: {{ q.next_review_at|date:"m-d" }}
+                            </span>
+                        </div>
+                        {% if q.description %}
+                            <div class="desc">{{ q.description|truncatechars:40 }}</div>
+                        {% endif %}
+                        <div class="tags">
+                            {% for tag in q.tags.all %}
+                                <span class="tag">{{ tag.name }}</span>
+                            {% empty %}
+                                <span class="tag tag-empty">未打标签</span>
+                            {% endfor %}
+                        </div>
+                        <div style="margin-top: 6px; font-size: 12px; color: #888;">
+                            已复习 {{ q.review_count }} 次
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: #666;">
+            <p style="font-size: 48px; margin-bottom: 16px;">🎉</p>
+            <p>今天没有需要复习的错题！</p>
+            <p style="font-size: 14px; color: #888; margin-top: 8px;">
+                可以去 <a href="{% url 'questions:list' %}">错题本</a> 看看其他题目，或者<a href="{% url 'questions:upload' %}">上传新错题</a>
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}心理助手 · 洞见复习仓{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">心理疏导助手</div>
+    </div>
+    <p class="muted">
+        这里可以聊聊学习压力、焦虑或拖延等情绪。我会根据你的错题情况给一点复习建议，但无法替代专业心理咨询。
+    </p>
+
+    <div class="chat-panel">
+        <div class="chat-messages" id="chatMessages">
+            {% for msg in messages %}
+                <div class="chat-msg chat-msg-{{ msg.sender }}">
+                    <span class="chat-sender">{{ msg.get_sender_display }}</span>
+                    <div class="chat-bubble">{{ msg.content|linebreaksbr }}</div>
+                    <span class="chat-time">{{ msg.created_at|date:"H:i" }}</span>
+                </div>
+            {% empty %}
+                <div class="chat-empty" id="chatEmpty">发送一条消息开始对话吧。</div>
+            {% endfor %}
+        </div>
+
+        <form class="chat-form" id="chatForm" method="post" action="{% url 'counseling:chat' %}">
+            {% csrf_token %}
+            <input type="text" name="content" id="chatInput" placeholder="输入你想说的话…" maxlength="500" autocomplete="off">
+            <button type="submit" class="btn" id="chatSubmit">发送</button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function() {
+    var form = document.getElementById('chatForm');
+    var input = document.getElementById('chatInput');
+    var messages = document.getElementById('chatMessages');
+    var empty = document.getElementById('chatEmpty');
+    var submitBtn = document.getElementById('chatSubmit');
+
+    function addBubble(sender, content, time) {
+        if (empty) empty.style.display = 'none';
+        var senderLabel = sender === 'user' ? '用户' : '助手';
+        var div = document.createElement('div');
+        div.className = 'chat-msg chat-msg-' + sender;
+        div.innerHTML = '<span class="chat-sender">' + senderLabel + '</span>' +
+            '<div class="chat-bubble">' + content.replace(/\n/g, '<br>') + '</div>' +
+            '<span class="chat-time">' + (time || '') + '</span>';
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var text = (input.value || '').trim();
+        if (!text) return;
+
+        var now = new Date();
+        var timeStr = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+        addBubble('user', text, timeStr);
+        input.value = '';
+        submitBtn.disabled = true;
+
+        var formData = new FormData(form);
+        formData.set('content', text);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+            },
+            credentials: 'same-origin'
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            addBubble('assistant', data.reply || '抱歉，我暂时无法回复。', '');
+        })
+        .catch(function() {
+            addBubble('assistant', '发送失败，请刷新页面重试。', '');
+        })
+        .then(function() {
+            submitBtn.disabled = false;
+        });
+    });
+})();
+</script>
+{% endblock %}

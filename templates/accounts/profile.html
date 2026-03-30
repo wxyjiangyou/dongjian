@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}个人资料 · 洞见复习仓{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">个人资料</div>
+    </div>
+    <p style="font-size: 14px; color: #555;">
+        你好，{{ request.user.username }}。完善以下信息，有助于我们为你提供更合适的学习与情绪建议。
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="message error">{{ field.errors|striptags }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit">保存</button>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}我的错题本 · 洞见复习仓{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">我的错题本</div>
+        <div>
+            <a href="{% url 'questions:due' %}" class="btn" style="margin-right: 8px; background: #ff9800; color: white;">
+            📅 今日复习
+            </a>
+            <a href="{% url 'questions:upload' %}" class="btn">上传新错题</a>
+        </div>
+    </div>
+    <form method="get" class="filter-form">
+        <div class="field">
+            <label>筛选条件</label>
+        </div>
+        <div class="field">
+            {{ filter_form.tag.label_tag }}{{ filter_form.tag }}
+        </div>
+        <div class="field">
+            {{ filter_form.status.label_tag }}{{ filter_form.status }}
+        </div>
+        <div class="field">
+            {{ filter_form.q.label_tag }}{{ filter_form.q }}
+        </div>
+        <button type="submit">筛选</button>
+    </form>
+</div>
+
+<div class="card">
+    {% if questions %}
+        <div class="question-grid">
+            {% for q in questions %}
+                <a class="question-card" href="{% url 'questions:detail' q.pk %}">
+                    <div class="thumb">
+                        <img src="{{ q.image.url }}" alt="错题图片">
+                    </div>
+                    <div class="meta">
+                        <div class="line">
+                            <span class="status status-{{ q.status }}">{{ q.get_status_display }}</span>
+                            <span class="time">{{ q.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                        {% if q.description %}
+                            <div class="desc">{{ q.description|truncatechars:40 }}</div>
+                        {% endif %}
+                        <div class="tags">
+                            {% for tag in q.tags.all %}
+                                <span class="tag">{{ tag.name }}</span>
+                            {% empty %}
+                                <span class="tag tag-empty">未打标签</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>还没有记录任何错题，先去<a href="{% url 'questions:upload' %}">上传一题</a>吧。</p>
+    {% endif %}
+</div>
+{% endblock %}
+

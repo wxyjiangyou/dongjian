@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}洞见复习仓 · 错题本与心理疏导{% endblock %}
+
+{% block content %}
+<div class="card landing-card">
+    <h1 class="landing-title">洞见复习仓</h1>
+    <p class="landing-desc">
+        整理错题、按标签归类、定期复习，还有贴心心理助手陪你度过备考时光。
+    </p>
+    <div class="landing-actions">
+        <a href="{% url 'accounts:login' %}" class="btn">登录</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-outline">注册</a>
+    </div>
+</div>
+{% endblock %}
